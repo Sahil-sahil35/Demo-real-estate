@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Properties - LuxEstate</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #2C2C2C;
+            --secondary-cream: #F8F6F0;
+            --accent-gold: #B8860B;
+            --sage-green: #9CAF88;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--secondary-cream);
+            color: var(--primary-dark);
+        }
+        
+        .glass-nav {
+            backdrop-filter: blur(20px);
+            background: rgba(248, 246, 240, 0.9);
+            border-bottom: 1px solid rgba(44, 44, 44, 0.1);
+        }
+        
+        .property-card {
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        
+        .property-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px rgba(44, 44, 44, 0.15);
+        }
+        
+        .filter-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(44, 44, 44, 0.05);
+        }
+        
+        .text-gradient {
+            background: linear-gradient(135deg, var(--accent-gold), var(--sage-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .mortgage-calculator {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(44, 44, 44, 0.05);
+        }
+        
+        .range-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            background: #ddd;
+            border-radius: 3px;
+            outline: none;
+        }
+        
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .range-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="glass-nav fixed w-full top-0 z-50 py-4">
+        <div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
+            <div class="text-2xl font-bold text-gradient">LuxEstate</div>
+            <div class="hidden md:flex space-x-8">
+                <a href="index.html" class="text-gray-700 hover:text-amber-600 transition-colors font-medium">Home</a>
+                <a href="properties.html" class="text-amber-600 font-medium">Properties</a>
+                <a href="agents.html" class="text-gray-700 hover:text-amber-600 transition-colors font-medium">Agents</a>
+                <a href="contact.html" class="text-gray-700 hover:text-amber-600 transition-colors font-medium">Contact</a>
+            </div>
+            <button class="md:hidden text-gray-700">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="pt-24 pb-12 bg-gradient-to-b from-gray-50 to-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-12">
+                <h1 class="text-4xl md:text-6xl font-bold text-gray-800 mb-6">Premium Properties</h1>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Discover exceptional properties in prime locations. Use our advanced search tools 
+                    to find your perfect luxury home.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Search and Filter Section -->
+    <section class="py-12 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid lg:grid-cols-4 gap-8">
+                <!-- Filters Sidebar -->
+                <div class="lg:col-span-1">
+                    <div class="filter-card rounded-2xl p-6 sticky top-28">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6">Search Filters</h3>
+                        
+                        <!-- Price Range -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-semibold text-gray-700 mb-3">Price Range</label>
+                            <div class="space-y-3">
+                                <input type="range" id="price-min" class="range-slider w-full" min="0" max="10000000" value="500000" step="50000">
+                                <input type="range" id="price-max" class="range-slider w-full" min="0" max="10000000" value="5000000" step="50000">
+                                <div class="flex justify-between text-sm text-gray-600">
+                                    <span id="price-min-display">$500K</span>
+                                    <span id="price-max-display">$5M</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Property Type -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-semibold text-gray-700 mb-3">Property Type</label>
+                            <div class="space-y-2">
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="property-type-filter mr-3" value="house" checked>
+                                    <span class="text-gray-700">House</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="property-type-filter mr-3" value="apartment" checked>
+                                    <span class="text-gray-700">Apartment</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="property-type-filter mr-3" value="condo" checked>
+                                    <span class="text-gray-700">Condominium</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="property-type-filter mr-3" value="townhouse" checked>
+                                    <span class="text-gray-700">Townhouse</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Bedrooms -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-semibold text-gray-700 mb-3">Bedrooms</label>
+                            <div class="grid grid-cols-5 gap-2">
+                                <button class="bedroom-filter bg-gray-200 hover:bg-amber-600 hover:text-white py-2 px-3 rounded-lg text-sm transition-colors" data-value="1">1+</button>
+                                <button class="bedroom-filter bg-gray-200 hover:bg-amber-600 hover:text-white py-2 px-3 rounded-lg text-sm transition-colors" data-value="2">2+</button>
+                                <button class="bedroom-filter bg-amber-600 text-white py-2 px-3 rounded-lg text-sm transition-colors" data-value="3">3+</button>
+                                <button class="bedroom-filter bg-gray-200 hover:bg-amber-600 hover:text-white py-2 px-3 rounded-lg text-sm transition-colors" data-value="4">4+</button>
+                                <button class="bedroom-filter bg-gray-200 hover:bg-amber-600 hover:text-white py-2 px-3 rounded-lg text-sm transition-colors" data-value="5">5+</button>
+                            </div>
+                        </div>
+
+                        <!-- Location -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-semibold text-gray-700 mb-3">Location</label>
+                            <select id="location-filter" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent">
+                                <option value="">All Locations</option>
+                                <option value="beverly-hills">Beverly Hills, CA</option>
+                                <option value="malibu">Malibu, CA</option>
+                                <option value="aspen">Aspen, CO</option>
+                                <option value="manhattan">Manhattan, NY</option>
+                                <option value="miami">Miami, FL</option>
+                            </select>
+                        </div>
+
+                        <button id="reset-filters" class="w-full bg-gray-600 hover:bg-gray-700 text-white py-3 rounded-lg font-semibold transition-colors">
+                            Reset Filters
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Properties Grid -->
+                <div class="lg:col-span-3">
+                    <!-- Sort Options -->
+                    <div class="flex justify-between items-center mb-8">
+                        <div class="text-gray-600">
+                            <span id="property-count">24</span> properties found
+                        </div>
+                        <select id="sort-options" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                            <option value="price-low">Price: Low to High</option>
+                            <option value="price-high">Price: High to Low</option>
+                            <option value="newest">Newest First</option>
+                            <option value="size">Largest First</option>
+                        </select>
+                    </div>
+
+                    <!-- Properties Grid -->
+                    <div id="properties-grid" class="grid md:grid-cols-2 xl:grid-cols-3 gap-8 mb-12">
+                        <!-- Property cards will be dynamically generated -->
+                    </div>
+
+                    <!-- Load More Button -->
+                    <div class="text-center">
+                        <button id="load-more" class="bg-amber-600 hover:bg-amber-700 text-white px-8 py-3 rounded-lg font-semibold transition-colors">
+                            Load More Properties
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mortgage Calculator -->
+    <section class="py-16 bg-gray-50">
+        <div class="max-w-4xl mx-auto px-6">
+            <div class="mortgage-calculator rounded-2xl p-8">
+                <h3 class="text-3xl font-bold text-gray-800 mb-8 text-center">Mortgage Calculator</h3>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Property Price</label>
+                            <input type="number" id="property-price" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500" value="2500000" min="0">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Down Payment (%)</label>
+                            <input type="range" id="down-payment" class="range-slider w-full" min="10" max="50" value="20" step="5">
+                            <div class="text-center mt-2">
+                                <span id="down-payment-display" class="text-lg font-semibold text-amber-600">20%</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Interest Rate (%)</label>
+                            <input type="number" id="interest-rate" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500" value="6.5" step="0.1" min="0" max="15">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Loan Term (Years)</label>
+                            <select id="loan-term" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                                <option value="15">15 Years</option>
+                                <option value="30" selected>30 Years</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl">
+                        <h4 class="text-xl font-bold text-gray-800 mb-6">Payment Breakdown</h4>
+                        
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center py-3 border-b border-gray-200">
+                                <span class="text-gray-600">Monthly Payment</span>
+                                <span id="monthly-payment" class="text-2xl font-bold text-amber-600">$14,847</span>
+                            </div>
+                            
+                            <div class="flex justify-between items-center py-2">
+                                <span class="text-gray-600">Principal & Interest</span>
+                                <span id="principal-interest" class="font-semibold">$14,847</span>
+                            </div>
+                            
+                            <div class="flex justify-between items-center py-2">
+                                <span class="text-gray-600">Down Payment</span>
+                                <span id="down-payment-amount" class="font-semibold">$500,000</span>
+                            </div>
+                            
+                            <div class="flex justify-between items-center py-2">
+                                <span class="text-gray-600">Total Interest</span>
+                                <span id="total-interest" class="font-semibold">$2,845,000</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6">
+                            <div id="payment-chart" style="height: 200px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="text-2xl font-bold text-gradient mb-4">LuxEstate</div>
+                    <p class="text-gray-300 leading-relaxed">
+                        Your premier destination for luxury real estate. Discover extraordinary properties 
+                        with our expert guidance and personalized service.
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="properties.html" class="text-gray-300 hover:text-amber-400 transition-colors">Properties</a></li>
+                        <li><a href="agents.html" class="text-gray-300 hover:text-amber-400 transition-colors">Our Agents</a></li>
+                        <li><a href="contact.html" class="text-gray-300 hover:text-amber-400 transition-colors">Contact Us</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Services</h4>
+                    <ul class="space-y-2">
+                        <li class="text-gray-300">Buyer Representation</li>
+                        <li class="text-gray-300">Seller Services</li>
+                        <li class="text-gray-300">Property Management</li>
+                        <li class="text-gray-300">Investment Consulting</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Contact</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li>123 Luxury Lane</li>
+                        <li>Beverly Hills, CA 90210</li>
+                        <li>Phone: (555) 123-4567</li>
+                        <li>Email: info@luxestate.com</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 pt-8 text-center text-gray-400">
+                <p>&copy; 2025 LuxEstate. All rights reserved. | Privacy Policy | Terms of Service</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>
